@@ -1,0 +1,2218 @@
+-- Crear el esquema maestros_generales
+CREATE SCHEMA maestros_generales;
+
+-- 1 Crear la tabla categorias_productos
+CREATE TABLE maestros_generales.Categorias_Productos (
+    Categoria_ProductoId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreCategoria_Producto NVARCHAR(100) NOT NULL UNIQUE,
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--2 Crear la tabla marcas
+CREATE TABLE maestros_generales.Marcas (
+    MarcaId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreMarca NVARCHAR(100) NOT NULL UNIQUE,
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+--3 Crear la tabla unidades_medida
+CREATE TABLE maestros_generales.Unidades_Medida (
+    Unidad_MedidaId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreUnidad_Medida NVARCHAR(100) NOT NULL UNIQUE,
+    Abreviatura NVARCHAR(10),
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--4 Crear la tabla monedas
+CREATE TABLE maestros_generales.Monedas (
+    MonedaId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreMoneda NVARCHAR(100) NOT NULL UNIQUE,
+    Simbolo NVARCHAR(5),
+    Codigo_ISO CHAR(3), -- Ej: USD, DOP
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+--5 Crear la tabla tasa_cambio
+CREATE TABLE maestros_generales.Tasa_Cambio (
+    Tasa_CambioId INT IDENTITY(1,1) PRIMARY KEY,
+    MonedaOrigenId INT NOT NULL, -- FK a maestros_generales.Monedas
+    MonedaDestinoId INT NOT NULL, -- FK a maestros_generales.Monedas
+    Valor DECIMAL(18,6) NOT NULL, -- Ej: 58.500000
+    FechaReferencia DATE NOT NULL,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--6 Crear la tabla empresas
+CREATE TABLE maestros_generales.Empresas (
+    EmpresaId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreEmpresa NVARCHAR(255) NOT NULL,
+    NombreComercial NVARCHAR(255),
+    RNC CHAR(9) NOT NULL UNIQUE, -- República Dominicana: 9 dígitos
+    Telefono NVARCHAR(20),
+    Correo NVARCHAR(255),
+    SitioWeb NVARCHAR(255),
+    Direccion NVARCHAR(MAX),
+    MunicipioId INT, -- FK a maestros_generales.Municipios (cuando se cree)
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+--7 Crear la tabla regiones
+CREATE TABLE maestros_generales.Regiones (
+    RegionId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreRegion NVARCHAR(100) NOT NULL UNIQUE,
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--8 Crear la tabla provincias
+CREATE TABLE maestros_generales.Provincias (
+    ProvinciaId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreProvincia NVARCHAR(100) NOT NULL,
+    RegionId INT NOT NULL, -- FK a maestros_generales.Regiones
+    Codigo_INE CHAR(4), -- Código oficial del Instituto Nacional de Estadística (Ej: 0100)
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--9 Crear la tabla municipios
+CREATE TABLE maestros_generales.Municipios (
+    MunicipioId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreMunicipio NVARCHAR(100) NOT NULL,
+    ProvinciaId INT NOT NULL, -- FK a maestros_generales.Provincias
+    Codigo_INE CHAR(6), -- Código oficial del municipio (Ej: 010100)
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--10 Crear la tabla distritos_municipales
+CREATE TABLE maestros_generales.Distritos_Municipales (
+    Distrito_MunicipalId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreDistrito_Municipal NVARCHAR(100) NOT NULL,
+    MunicipioId INT NOT NULL, -- FK a maestros_generales.Municipios
+    Codigo_INE CHAR(8), -- Código oficial del distrito municipal (Ej: 01010101)
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--11 Crear la tabla sectores
+CREATE TABLE maestros_generales.Sectores (
+    SectorId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreSector NVARCHAR(100) NOT NULL,
+    MunicipioId INT NOT NULL, -- FK a maestros_generales.Municipios
+    Distrito_MunicipalId INT, -- FK a maestros_generales.Distritos_Municipales (opcional)
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+--12 Crear la tabla sucursales
+CREATE TABLE maestros_generales.Sucursales (
+    SucursalId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreSucursal NVARCHAR(255) NOT NULL,
+    EmpresaId INT NOT NULL, -- FK a maestros_generales.Empresas
+    Direccion NVARCHAR(MAX),
+    MunicipioId INT, -- FK a maestros_generales.Municipios
+    Telefono NVARCHAR(20),
+    Correo NVARCHAR(255),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--13 Crear la tabla almacenes
+CREATE TABLE maestros_generales.Almacenes (
+    AlmacenId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreAlmacen NVARCHAR(255) NOT NULL,
+    SucursalId INT NOT NULL, -- FK a maestros_generales.Sucursales
+    Direccion NVARCHAR(MAX),
+    EncargadoId INT, -- FK opcional a empleados
+    Capacidad DECIMAL(18,2), -- Opcional: capacidad en unidades/volumen
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--14 Crear la tabla tipos_venta
+CREATE TABLE maestros_generales.Tipos_Venta (
+    Tipo_VentaId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreTipo_Venta NVARCHAR(100) NOT NULL UNIQUE,
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--15 Crear la tabla tipos_compra
+CREATE TABLE maestros_generales.Tipos_Compra (
+    Tipo_CompraId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreTipo_Compra NVARCHAR(100) NOT NULL UNIQUE,
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--16 Crear la tabla personas
+CREATE TABLE maestros_generales.Personas (
+    PersonaId INT IDENTITY(1,1) PRIMARY KEY,
+    TipoIdentificacion CHAR(2), -- Ej: 'CI' (Cédula), 'RNC', 'PAS' (Pasaporte)
+    NumeroIdentificacion NVARCHAR(20) NOT NULL,
+    Nombre NVARCHAR(150) NOT NULL,
+    Apellido NVARCHAR(150),
+    RazonSocial NVARCHAR(255), -- Para empresas
+    Telefono NVARCHAR(20),
+    Correo NVARCHAR(255),
+    Direccion NVARCHAR(MAX),
+    MunicipioId INT, -- FK a maestros_generales.Municipios
+    FechaNacimiento DATE,
+    Sexo CHAR(1), -- 'M', 'F', 'O'
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+--17 Crear la tabla clientes
+CREATE TABLE terceros.Clientes (
+    ClienteId INT IDENTITY(1,1) PRIMARY KEY,
+    PersonaId INT NOT NULL, -- FK a maestros_generales.Personas
+    CodigoCliente NVARCHAR(50) UNIQUE, -- Código único del cliente
+    LimiteCredito DECIMAL(18,2) DEFAULT 0,
+    DiasCredito INT DEFAULT 0,
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--18 Crear la tabla proveedores
+CREATE TABLE terceros.Proveedores (
+    ProveedorId INT IDENTITY(1,1) PRIMARY KEY,
+    PersonaId INT NOT NULL, -- FK a maestros_generales.Personas
+    CodigoProveedor NVARCHAR(50) UNIQUE, -- Código único del proveedor
+    DiasPago INT DEFAULT 0, -- Plazo de pago acordado
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--19 Crear la tabla vendedores
+CREATE TABLE terceros.Vendedores (
+    VendedorId INT IDENTITY(1,1) PRIMARY KEY,
+    PersonaId INT NOT NULL, -- FK a maestros_generales.Personas
+    EmpleadoId INT, -- FK opcional a rrhh.Empleados
+    CodigoVendedor NVARCHAR(50) UNIQUE, -- Código único del vendedor
+    Comision DECIMAL(5,2) DEFAULT 0.00, -- Porcentaje de comisión
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--20 Crear la tabla condiciones_pago_cliente
+CREATE TABLE terceros.Condiciones_Pago_Cliente (
+    Condicion_Pago_ClienteId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreCondicion_Pago_Cliente NVARCHAR(100) NOT NULL,
+    DiasPlazo INT DEFAULT 0,
+    PorcentajeDescuento DECIMAL(5,2) DEFAULT 0.00,
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--21 Crear la tabla condiciones_pago_proveedor
+CREATE TABLE terceros.Condiciones_Pago_Proveedor (
+    Condicion_Pago_ProveedorId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreCondicion_Pago_Proveedor NVARCHAR(100) NOT NULL,
+    DiasPlazo INT DEFAULT 0,
+    PorcentajeRetencion DECIMAL(5,2) DEFAULT 0.00,
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+--22 Crear la tabla productos
+CREATE TABLE inventario.Productos (
+    ProductoId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreProducto NVARCHAR(255) NOT NULL,
+    CodigoBarras NVARCHAR(50) UNIQUE, -- UPC, EAN u otro
+    Categoria_ProductoId INT, -- FK a maestros_generales.Categorias_Productos
+    MarcaId INT, -- FK a maestros_generales.Marcas
+    Unidad_MedidaId INT, -- FK a maestros_generales.Unidades_Medida
+    PrecioCosto DECIMAL(18,2) DEFAULT 0,
+    PrecioVenta DECIMAL(18,2) DEFAULT 0,
+    StockMinimo INT DEFAULT 0,
+    StockMaximo INT DEFAULT 0,
+    ImagenUrl NVARCHAR(500),
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--23 Crear la tabla precios_productos
+CREATE TABLE inventario.Precios_Productos (
+    Precio_ProductoId INT IDENTITY(1,1) PRIMARY KEY,
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    MonedaId INT NOT NULL, -- FK a maestros_generales.Monedas
+    TipoPrecio NVARCHAR(50), -- 'Venta', 'Mayoreo', 'Especial', etc.
+    Valor DECIMAL(18,2) NOT NULL,
+    FechaInicioVigencia DATE NOT NULL,
+    FechaFinVigencia DATE,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--24 Crear la tabla inventarios
+CREATE TABLE inventario.Inventarios (
+    InventarioId INT IDENTITY(1,1) PRIMARY KEY,
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    AlmacenId INT NOT NULL, -- FK a maestros_generales.Almacenes
+    StockActual DECIMAL(18,3) DEFAULT 0, -- Permitir fracciones (ej: litros, kg)
+    StockReservado DECIMAL(18,3) DEFAULT 0,
+    StockDisponible AS (StockActual - StockReservado), -- Columna calculada
+    FechaUltimaActualizacion DATETIME2 DEFAULT GETDATE(),
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--25 Crear la tabla movimientos_inventario
+CREATE TABLE inventario.Movimientos_Inventario (
+    Movimiento_InventarioId INT IDENTITY(1,1) PRIMARY KEY,
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    AlmacenId INT NOT NULL, -- FK a maestros_generales.Almacenes
+    TipoMovimiento NVARCHAR(20) NOT NULL, -- 'Entrada', 'Salida', 'Ajuste+', 'Ajuste-', 'Traslado'
+    Cantidad DECIMAL(18,3) NOT NULL,
+    ReferenciaId INT, -- ID de la operación origen (venta, compra, etc.)
+    Descripcion NVARCHAR(MAX),
+    FechaMovimiento DATETIME2 DEFAULT GETDATE(),
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+--26 Crear la tabla ubicaciones_almacen (opcional)
+CREATE TABLE inventario.Ubicaciones_Almacen (
+    Ubicacion_AlmacenId INT IDENTITY(1,1) PRIMARY KEY,
+    AlmacenId INT NOT NULL, -- FK a maestros_generales.Almacenes
+    NombreUbicacion NVARCHAR(100) NOT NULL, -- Ej: 'Estantería A-1'
+    Descripcion NVARCHAR(MAX),
+    CapacidadMaxima DECIMAL(18,3),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+--27 Crear la tabla ventas
+CREATE TABLE operaciones.Ventas (
+    VentaId INT IDENTITY(1,1) PRIMARY KEY,
+    NumeroFactura NVARCHAR(50) UNIQUE, -- NCF o número de factura
+    ClienteId INT NOT NULL, -- FK a terceros.Clientes
+    VendedorId INT, -- FK a terceros.Vendedores
+    Tipo_VentaId INT NOT NULL, -- FK a maestros_generales.Tipos_Venta
+    SucursalId INT NOT NULL, -- FK a maestros_generales.Sucursales
+    AlmacenId INT NOT NULL, -- FK a maestros_generales.Almacenes
+    FechaVenta DATE NOT NULL,
+    Subtotal DECIMAL(18,2) NOT NULL,
+    DescuentoTotal DECIMAL(18,2) DEFAULT 0,
+    ImpuestoTotal DECIMAL(18,2) DEFAULT 0,
+    Total DECIMAL(18,2) NOT NULL,
+    MonedaId INT NOT NULL, -- FK a maestros_generales.Monedas
+    TasaCambio DECIMAL(18,6) DEFAULT 1.000000,
+    Estado NVARCHAR(50) DEFAULT 'Pendiente', -- 'Pendiente', 'Pagada', 'Anulada', etc.
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla detalles_venta
+CREATE TABLE operaciones.Detalles_Venta (
+    Detalle_VentaId INT IDENTITY(1,1) PRIMARY KEY,
+    VentaId INT NOT NULL, -- FK a operaciones.Ventas
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    Cantidad DECIMAL(18,3) NOT NULL,
+    PrecioUnitario DECIMAL(18,2) NOT NULL,
+    DescuentoLinea DECIMAL(18,2) DEFAULT 0,
+    ImpuestoLinea DECIMAL(18,2) DEFAULT 0,
+    TotalLinea DECIMAL(18,2) NOT NULL,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla compras
+CREATE TABLE operaciones.Compras (
+    CompraId INT IDENTITY(1,1) PRIMARY KEY,
+    NumeroFacturaProveedor NVARCHAR(50), -- Factura del proveedor
+    ProveedorId INT NOT NULL, -- FK a terceros.Proveedores
+    Tipo_CompraId INT NOT NULL, -- FK a maestros_generales.Tipos_Compra
+    SucursalId INT NOT NULL, -- FK a maestros_generales.Sucursales
+    AlmacenId INT NOT NULL, -- FK a maestros_generales.Almacenes
+    FechaCompra DATE NOT NULL,
+    Subtotal DECIMAL(18,2) NOT NULL,
+    DescuentoTotal DECIMAL(18,2) DEFAULT 0,
+    ImpuestoTotal DECIMAL(18,2) DEFAULT 0,
+    Total DECIMAL(18,2) NOT NULL,
+    MonedaId INT NOT NULL, -- FK a maestros_generales.Monedas
+    TasaCambio DECIMAL(18,6) DEFAULT 1.000000,
+    Estado NVARCHAR(50) DEFAULT 'Pendiente', -- 'Pendiente', 'Recibida', 'Anulada', etc.
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla detalles_compra
+CREATE TABLE operaciones.Detalles_Compra (
+    Detalle_CompraId INT IDENTITY(1,1) PRIMARY KEY,
+    CompraId INT NOT NULL, -- FK a operaciones.Compras
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    Cantidad DECIMAL(18,3) NOT NULL,
+    PrecioUnitario DECIMAL(18,2) NOT NULL,
+    DescuentoLinea DECIMAL(18,2) DEFAULT 0,
+    ImpuestoLinea DECIMAL(18,2) DEFAULT 0,
+    TotalLinea DECIMAL(18,2) NOT NULL,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla devoluciones_venta
+CREATE TABLE operaciones.Devoluciones_Venta (
+    Devolucion_VentaId INT IDENTITY(1,1) PRIMARY KEY,
+    VentaId INT NOT NULL, -- FK a operaciones.Ventas
+    NumeroNotaCredito NVARCHAR(50), -- NCF de nota de crédito
+    FechaDevolucion DATE NOT NULL,
+    Motivo NVARCHAR(255),
+    TotalDevolucion DECIMAL(18,2) NOT NULL,
+    Estado NVARCHAR(50) DEFAULT 'Activa', -- 'Activa', 'Anulada'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla tipos_comprobante_fiscal
+CREATE TABLE facturacion.Tipos_Comprobante_Fiscal (
+    Tipo_Comprobante_FiscalId INT IDENTITY(1,1) PRIMARY KEY,
+    Codigo NVARCHAR(10) NOT NULL UNIQUE, -- Ej: '01', '02', '03', 'E31', etc.
+    NombreTipo_Comprobante NVARCHAR(100) NOT NULL,
+    Prefijo NVARCHAR(5), -- Ej: 'A01', 'B02'
+    Longitud INT DEFAULT 13, -- Largo estándar de NCF
+    EsElectronico BIT DEFAULT 0, -- 0 = físico, 1 = electrónico
+    EsFiscal BIT DEFAULT 1, -- 1 = obligatorio para DGII, 0 = interno
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla comprobantes_fiscales
+CREATE TABLE facturacion.Comprobantes_Fiscales (
+    Comprobante_FiscalId INT IDENTITY(1,1) PRIMARY KEY,
+    VentaId INT NOT NULL, -- FK a operaciones.Ventas (o puede ser nulo si es NC/ND)
+    Tipo_Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Tipos_Comprobante_Fiscal
+    NumeroNCF NVARCHAR(20) NOT NULL UNIQUE, -- Ej: A0100100001
+    FechaEmision DATE NOT NULL,
+    ClienteId INT NOT NULL, -- FK a terceros.Clientes
+    MontoGravado DECIMAL(18,2) DEFAULT 0,
+    MontoExento DECIMAL(18,2) DEFAULT 0,
+    ITBIS_Total DECIMAL(18,2) DEFAULT 0,
+    Retencion_Renta DECIMAL(18,2) DEFAULT 0,
+    Retencion_ITBIS DECIMAL(18,2) DEFAULT 0,
+    MontoTotal DECIMAL(18,2) NOT NULL,
+    Estado NVARCHAR(50) DEFAULT 'Emitido', -- 'Emitido', 'Anulado', 'Enviado', 'Rechazado'
+    UUID_Comprobante NVARCHAR(100), -- Para comprobantes electrónicos
+    Fecha_Hora_Autorizacion_DGII DATETIME2,
+    Codigo_Seguridad_QR NVARCHAR(255), -- QR del comprobante
+    Estado_Envio_API NVARCHAR(50), -- 'Pendiente', 'Enviado', 'Aceptado', 'Rechazado'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla ncf_secuencias_autorizadas
+CREATE TABLE facturacion.Ncf_Secuencias_Autorizadas (
+    Ncf_Secuencia_AutorizadaId INT IDENTITY(1,1) PRIMARY KEY,
+    Tipo_Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Tipos_Comprobante_Fiscal
+    EmpresaId INT NOT NULL, -- FK a maestros_generales.Empresas
+    RangoInicio NVARCHAR(20) NOT NULL, -- Ej: A0100100001
+    RangoFin NVARCHAR(20) NOT NULL, -- Ej: A0100199999
+    FechaAutorizacion DATE NOT NULL,
+    FechaVencimiento DATE NOT NULL,
+    NumeroResolucion NVARCHAR(50), -- Resolución DGII
+    Serie NVARCHAR(10), -- Ej: 'A01', 'B02'
+    UltimoNumeroUsado NVARCHAR(20), -- Último NCF emitido
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla ventas_agrupadas_por_ncf
+CREATE TABLE facturacion.Ventas_Agrupadas_Por_Ncf (
+    Venta_Agrupada_NcfId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    VentaId INT NOT NULL, -- FK a operaciones.Ventas
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla regimenes_fiscales_clientes
+CREATE TABLE facturacion.Regimenes_Fiscales_Clientes (
+    Regimen_Fiscal_ClienteId INT IDENTITY(1,1) PRIMARY KEY,
+    ClienteId INT NOT NULL, -- FK a terceros.Clientes
+    TipoRegimen NVARCHAR(100), -- 'Normal', 'Reg. Simplificado', 'Reg. Único', etc.
+    Numero_Registro NVARCHAR(50), -- Número de registro fiscal
+    FechaInicio DATE,
+    FechaFin DATE,
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla notas_credito_debito
+CREATE TABLE facturacion.Notas_Credito_Debito (
+    Nota_Credito_DebitoId INT IDENTITY(1,1) PRIMARY KEY,
+    NumeroNCF NVARCHAR(20) NOT NULL UNIQUE, -- NCF de la nota (E44, E45, etc.)
+    TipoNota NVARCHAR(20) NOT NULL, -- 'Credito', 'Debito'
+    Comprobante_AFectarId INT, -- FK opcional a facturacion.Comprobantes_Fiscales (factura afectada)
+    ClienteId INT NOT NULL, -- FK a terceros.Clientes
+    FechaEmision DATE NOT NULL,
+    MontoGravado DECIMAL(18,2) DEFAULT 0,
+    MontoExento DECIMAL(18,2) DEFAULT 0,
+    ITBIS_Total DECIMAL(18,2) DEFAULT 0,
+    MontoTotal DECIMAL(18,2) NOT NULL,
+    Motivo NVARCHAR(255), -- Razón de la emisión
+    Estado NVARCHAR(50) DEFAULT 'Emitido',
+    UUID_Comprobante NVARCHAR(100), -- Para electrónicas
+    Fecha_Hora_Autorizacion_DGII DATETIME2,
+    Estado_Envio_API NVARCHAR(50),
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla retenciones_fiscales_aplicadas
+CREATE TABLE facturacion.Retenciones_Fiscales_Aplicadas (
+    Retencion_Fiscal_AplicadaId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT, -- FK opcional a facturacion.Comprobantes_Fiscales
+    Nota_Credito_DebitoId INT, -- FK opcional a facturacion.Notas_Credito_Debito
+    TipoRetencion NVARCHAR(50), -- 'Renta', 'ITBIS', 'Servicios'
+    BaseImponible DECIMAL(18,2) NOT NULL,
+    PorcentajeRetenido DECIMAL(5,2),
+    MontoRetenido DECIMAL(18,2) NOT NULL,
+    FechaRetencion DATE,
+    NumeroComprobanteRetencion NVARCHAR(50),
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla eventos_comprobante_electronico
+CREATE TABLE facturacion.Eventos_Comprobante_Electronico (
+    Evento_Comprobante_ElectronicoId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    TipoEvento NVARCHAR(50) NOT NULL, -- 'Generado', 'Enviado', 'Aceptado', 'Rechazado', 'Anulado'
+    FechaEvento DATETIME2 DEFAULT GETDATE(),
+    DescripcionEvento NVARCHAR(MAX),
+    UsuarioId INT, -- FK opcional a seguridad.Usuarios
+    IP_Origen NVARCHAR(45), -- Dirección IP del evento
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla documentos_adjuntos_comprobante
+CREATE TABLE facturacion.Documentos_Adjuntos_Comprobante (
+    Documento_Adjunto_ComprobanteId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    NombreArchivo NVARCHAR(255) NOT NULL,
+    RutaArchivo NVARCHAR(500), -- Ruta física o URL
+    TipoDocumento NVARCHAR(50), -- 'XML', 'PDF', 'Imagen', etc.
+    TamanoArchivo BIGINT, -- Tamaño en bytes
+    HashDocumento NVARCHAR(255), -- SHA256 del archivo
+    FechaSubida DATETIME2 DEFAULT GETDATE(),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla registros_eventos_dgii
+CREATE TABLE facturacion.Registros_Eventos_DGII (
+    Registro_Evento_DGIIId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    TipoEvento_DGII NVARCHAR(100), -- 'ACEPTADO', 'RECHAZADO', 'RECIBIDO'
+    CodigoRespuesta NVARCHAR(10),
+    MensajeRespuesta NVARCHAR(MAX),
+    FechaRespuesta DATETIME2,
+    UUID_Evento NVARCHAR(100), -- UUID del evento recibido
+    XML_Respuesta NVARCHAR(MAX), -- Respuesta completa de DGII
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla tokens_autorizacion_api
+CREATE TABLE dgii_electronic.Tokens_Autorizacion_API (
+    Token_Autorizacion_APIId INT IDENTITY(1,1) PRIMARY KEY,
+    EmpresaId INT NOT NULL, -- FK a maestros_generales.Empresas
+    Token NVARCHAR(500) NOT NULL,
+    Fecha_Expiracion DATETIME2 NOT NULL,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla intentos_envio_comprobante
+CREATE TABLE dgii_electronic.Intentos_Envio_Comprobante (
+    Intento_Envio_ComprobanteId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    FechaIntento DATETIME2 DEFAULT GETDATE(),
+    EstadoEnvio NVARCHAR(50), -- 'Pendiente', 'Enviado', 'Fallido', 'Reintentado'
+    CodigoError NVARCHAR(50),
+    MensajeError NVARCHAR(MAX),
+    XML_Enviado NVARCHAR(MAX), -- XML firmado enviado
+    Intentos INT DEFAULT 0,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla respuestas_api_dgii
+CREATE TABLE dgii_electronic.Respuestas_API_DGII (
+    Respuesta_API_DGIIId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    FechaRespuesta DATETIME2,
+    CodigoEstado NVARCHAR(10), -- '100', '200', '400', etc.
+    MensajeEstado NVARCHAR(MAX),
+    UUID_Respuesta NVARCHAR(100),
+    XML_Respuesta NVARCHAR(MAX), -- XML recibido de DGII
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla certificados_digital_firma
+CREATE TABLE dgii_electronic.Certificados_Digital_Firma (
+    Certificado_Digital_FirmaId INT IDENTITY(1,1) PRIMARY KEY,
+    EmpresaId INT NOT NULL, -- FK a maestros_generales.Empresas
+    NombreCertificado NVARCHAR(255) NOT NULL,
+    ArchivoCertificado VARBINARY(MAX), -- Contenido binario del certificado
+    ClavePrivada NVARCHAR(MAX), -- Clave privada cifrada
+    FechaExpedicion DATE,
+    FechaVencimiento DATE,
+    NumeroSerie NVARCHAR(255),
+    EntidadEmisora NVARCHAR(255),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla configuracion_facturacion_electronica
+CREATE TABLE dgii_electronic.Configuracion_Facturacion_Electronica (
+    Configuracion_Facturacion_ElectronicaId INT IDENTITY(1,1) PRIMARY KEY,
+    EmpresaId INT NOT NULL, -- FK a maestros_generales.Empresas
+    Ambiente NVARCHAR(20) DEFAULT 'Pruebas', -- 'Pruebas', 'Produccion'
+    URL_API NVARCHAR(255), -- Endpoint DGII
+    Timeout INT DEFAULT 30, -- segundos
+    Reintentos_Maximos INT DEFAULT 3,
+    Usuario_API NVARCHAR(100),
+    Clave_API NVARCHAR(255), -- Cifrada
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla departamentos
+CREATE TABLE rrhh.Departamentos (
+    DepartamentoId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreDepartamento NVARCHAR(100) NOT NULL,
+    Descripcion NVARCHAR(MAX),
+    JefeDepartamentoId INT, -- FK opcional a rrhh.Empleados
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla puestos
+CREATE TABLE rrhh.Puestos (
+    PuestoId INT IDENTITY(1,1) PRIMARY KEY,
+    NombrePuesto NVARCHAR(100) NOT NULL,
+    Descripcion NVARCHAR(MAX),
+    DepartamentoId INT NOT NULL, -- FK a rrhh.Departamentos
+    SalarioMinimo DECIMAL(18,2),
+    SalarioMaximo DECIMAL(18,2),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla empleados
+CREATE TABLE rrhh.Empleados (
+    EmpleadoId INT IDENTITY(1,1) PRIMARY KEY,
+    PersonaId INT NOT NULL, -- FK a maestros_generales.Personas
+    CodigoEmpleado NVARCHAR(50) UNIQUE, -- Código único del empleado
+    PuestoId INT NOT NULL, -- FK a rrhh.Puestos
+    DepartamentoId INT NOT NULL, -- FK a rrhh.Departamentos
+    FechaContratacion DATE NOT NULL,
+    FechaDespido DATE,
+    Estado NVARCHAR(50) DEFAULT 'Activo', -- 'Activo', 'Inactivo', 'Suspendido'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla contratos_empleados
+CREATE TABLE rrhh.Contratos_Empleados (
+    Contrato_EmpleadoId INT IDENTITY(1,1) PRIMARY KEY,
+    EmpleadoId INT NOT NULL, -- FK a rrhh.Empleados
+    NumeroContrato NVARCHAR(50) UNIQUE, -- Número único del contrato
+    FechaInicio DATE NOT NULL,
+    FechaFin DATE,
+    TipoContrato NVARCHAR(50), -- 'Indefinido', 'Temporal', 'Prueba'
+    SalarioBase DECIMAL(18,2) NOT NULL,
+    MonedaId INT NOT NULL, -- FK a maestros_generales.Monedas
+    Estado NVARCHAR(50) DEFAULT 'Activo',
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla nominas
+CREATE TABLE rrhh.Nominas (
+    NominaId INT IDENTITY(1,1) PRIMARY KEY,
+    NumeroNomina NVARCHAR(50) UNIQUE, -- Ej: NOM-2025-01
+    PeriodoInicio DATE NOT NULL,
+    PeriodoFin DATE NOT NULL,
+    FechaPago DATE,
+    TotalPercepciones DECIMAL(18,2) DEFAULT 0,
+    TotalDeducciones DECIMAL(18,2) DEFAULT 0,
+    TotalNeto DECIMAL(18,2) DEFAULT 0,
+    Estado NVARCHAR(50) DEFAULT 'Cerrada', -- 'Abierta', 'Cerrada', 'Pagada'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla percepciones_nomina
+CREATE TABLE rrhh.Percepciones_Nomina (
+    Percepcion_NominaId INT IDENTITY(1,1) PRIMARY KEY,
+    NominaId INT NOT NULL, -- FK a rrhh.Nominas
+    EmpleadoId INT NOT NULL, -- FK a rrhh.Empleados
+    Concepto NVARCHAR(100) NOT NULL, -- 'Salario Base', 'Horas Extra', 'Bonificación', etc.
+    Monto DECIMAL(18,2) NOT NULL,
+    FechaRegistro DATE DEFAULT GETDATE(),
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla deducciones_nomina
+CREATE TABLE rrhh.Deducciones_Nomina (
+    Deduccion_NominaId INT IDENTITY(1,1) PRIMARY KEY,
+    NominaId INT NOT NULL, -- FK a rrhh.Nominas
+    EmpleadoId INT NOT NULL, -- FK a rrhh.Empleados
+    Concepto NVARCHAR(100) NOT NULL, -- 'ISR', 'AFP', 'SFS', 'Préstamo', etc.
+    Monto DECIMAL(18,2) NOT NULL,
+    FechaRegistro DATE DEFAULT GETDATE(),
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla vacaciones
+CREATE TABLE rrhh.Vacaciones (
+    VacacionId INT IDENTITY(1,1) PRIMARY KEY,
+    EmpleadoId INT NOT NULL, -- FK a rrhh.Empleados
+    FechaInicio DATE NOT NULL,
+    FechaFin DATE NOT NULL,
+    DiasTomados INT NOT NULL,
+    Estado NVARCHAR(50) DEFAULT 'Solicitada', -- 'Solicitada', 'Aprobada', 'Denegada', 'Tomada'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla permisos
+CREATE TABLE rrhh.Permisos (
+    PermisoId INT IDENTITY(1,1) PRIMARY KEY,
+    EmpleadoId INT NOT NULL, -- FK a rrhh.Empleados
+    FechaPermiso DATE NOT NULL,
+    HoraInicio TIME,
+    HoraFin TIME,
+    DuracionHoras DECIMAL(4,2), -- Ej: 4.5 horas
+    Motivo NVARCHAR(255),
+    Estado NVARCHAR(50) DEFAULT 'Solicitado', -- 'Solicitado', 'Aprobado', 'Denegado'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla licencias
+CREATE TABLE rrhh.Licencias (
+    LicenciaId INT IDENTITY(1,1) PRIMARY KEY,
+    EmpleadoId INT NOT NULL, -- FK a rrhh.Empleados
+    FechaInicio DATE NOT NULL,
+    FechaFin DATE NOT NULL,
+    DiasHabiles INT NOT NULL,
+    Motivo NVARCHAR(255), -- 'Maternidad', 'Paternidad', 'Enfermedad', 'Personal', etc.
+    Estado NVARCHAR(50) DEFAULT 'Solicitada', -- 'Solicitada', 'Aprobada', 'Denegada', 'Finalizada'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla modulos_sistema
+CREATE TABLE configuracion.Modulos_Sistema (
+    Modulo_SistemaId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreModulo NVARCHAR(100) NOT NULL UNIQUE,
+    Descripcion NVARCHAR(MAX),
+    Icono NVARCHAR(50), -- Clase CSS o nombre de icono
+    Ruta NVARCHAR(255), -- Ruta de navegación en frontend
+    Orden INT DEFAULT 0,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla menus
+CREATE TABLE configuracion.Menus (
+    MenuId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreMenu NVARCHAR(100) NOT NULL,
+    Modulo_SistemaId INT, -- FK opcional a configuracion.Modulos_Sistema
+    Ruta NVARCHAR(255), -- Ruta de navegación
+    Icono NVARCHAR(50), -- Icono del menú
+    Orden INT DEFAULT 0,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla submenus
+CREATE TABLE configuracion.Submenus (
+    SubmenuId INT IDENTITY(1,1) PRIMARY KEY,
+    MenuId INT NOT NULL, -- FK a configuracion.Menus
+    NombreSubmenu NVARCHAR(100) NOT NULL,
+    Ruta NVARCHAR(255), -- Ruta de navegación
+    Icono NVARCHAR(50), -- Icono del submenu
+    Orden INT DEFAULT 0,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla parametros_sistema
+CREATE TABLE configuracion.Parametros_Sistema (
+    Parametro_SistemaId INT IDENTITY(1,1) PRIMARY KEY,
+    Clave NVARCHAR(100) NOT NULL UNIQUE, -- Ej: 'IVA_PORCENTAJE', 'MONEDA_PREDETERMINADA'
+    Valor NVARCHAR(MAX) NOT NULL, -- Valor del parámetro
+    Descripcion NVARCHAR(MAX),
+    TipoDato NVARCHAR(50), -- 'Texto', 'Número', 'Booleano', 'JSON', etc.
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla secuencias_globales
+CREATE TABLE configuracion.Secuencias_Globales (
+    Secuencia_GlobalId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreSecuencia NVARCHAR(100) NOT NULL UNIQUE, -- Ej: 'Factura', 'NCF', 'Pedido'
+    Prefijo NVARCHAR(10), -- Prefijo opcional
+    UltimoNumero INT NOT NULL DEFAULT 0,
+    Longitud INT DEFAULT 6, -- Ceros a la izquierda
+    FechaUltimoUso DATE,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla usuarios
+CREATE TABLE seguridad.Usuarios (
+    UsuarioId INT IDENTITY(1,1) PRIMARY KEY,
+    EmpleadoId INT NOT NULL, -- FK a rrhh.Empleados
+    NombreUsuario NVARCHAR(100) NOT NULL UNIQUE,
+    Correo NVARCHAR(255) NOT NULL UNIQUE,
+    PasswordHash NVARCHAR(255) NOT NULL, -- Contraseña cifrada
+    PasswordSalt NVARCHAR(255), -- Salt para hash
+    Estado NVARCHAR(50) DEFAULT 'Activo', -- 'Activo', 'Inactivo', 'Bloqueado'
+    FechaUltimoAcceso DATETIME2,
+    FechaVencimientoPassword DATE, -- Fecha límite para cambio de contraseña
+    IntentosFallidos INT DEFAULT 0,
+    BloqueadoHasta DATETIME2,
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla roles
+CREATE TABLE seguridad.Roles (
+    RolId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreRol NVARCHAR(100) NOT NULL UNIQUE,
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla permisos
+CREATE TABLE seguridad.Permisos (
+    PermisoId INT IDENTITY(1,1) PRIMARY KEY,
+    NombrePermiso NVARCHAR(100) NOT NULL UNIQUE, -- Ej: 'Leer_Clientes', 'Crear_Facturas'
+    Descripcion NVARCHAR(MAX),
+    Recurso NVARCHAR(100), -- Módulo o entidad afectada
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla permisos_menu_usuario
+CREATE TABLE seguridad.Permisos_Menu_Usuario (
+    Permiso_Menu_UsuarioId INT IDENTITY(1,1) PRIMARY KEY,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    MenuId INT NOT NULL, -- FK a configuracion.Menus
+    TieneAcceso BIT DEFAULT 0,
+    FechaAsignacion DATETIME2 DEFAULT GETDATE(),
+    FechaRevocacion DATETIME2,
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla logs_impresion_comprobante
+CREATE TABLE auditoria.Logs_Impresion_Comprobante (
+    Log_Impresion_ComprobanteId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    FechaImpresion DATETIME2 DEFAULT GETDATE(),
+    ImpresoDesde NVARCHAR(100), -- Ej: 'POS', 'Reporte', 'PDF'
+    IP_Origen NVARCHAR(45), -- Dirección IP del usuario
+    Navegador NVARCHAR(255), -- Info del navegador o app
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla auditoria_acciones
+CREATE TABLE auditoria.Auditoria_Acciones (
+    Auditoria_AccionId INT IDENTITY(1,1) PRIMARY KEY,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    Accion NVARCHAR(100) NOT NULL, -- 'Insert', 'Update', 'Delete', 'Login', 'Logout'
+    Entidad NVARCHAR(100), -- 'Clientes', 'Ventas', 'Facturas', etc.
+    IdRegistro INT, -- ID del registro afectado
+    Descripcion NVARCHAR(MAX), -- Descripción de la acción
+    IP_Origen NVARCHAR(45), -- IP del usuario
+    Navegador NVARCHAR(255), -- Info del navegador o app
+    FechaAccion DATETIME2 DEFAULT GETDATE(),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla bitacora_transacciones
+CREATE TABLE auditoria.Bitacora_Transacciones (
+    Bitacora_TransaccionId INT IDENTITY(1,1) PRIMARY KEY,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    TipoTransaccion NVARCHAR(100), -- 'Venta', 'Compra', 'Pago', 'Devolución', etc.
+    IdTransaccion INT, -- ID de la transacción afectada
+    Monto DECIMAL(18,2),
+    MonedaId INT, -- FK a maestros_generales.Monedas
+    FechaTransaccion DATETIME2 DEFAULT GETDATE(),
+    Descripcion NVARCHAR(MAX),
+    IP_Origen NVARCHAR(45),
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla auditoria_login
+CREATE TABLE auditoria.Auditoria_Login (
+    Auditoria_LoginId INT IDENTITY(1,1) PRIMARY KEY,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    FechaLogin DATETIME2 DEFAULT GETDATE(),
+    FechaLogout DATETIME2,
+    IP_Origen NVARCHAR(45),
+    Navegador NVARCHAR(255),
+    Estado NVARCHAR(50), -- 'Exitoso', 'Fallido', 'Bloqueado'
+    Motivo NVARCHAR(255), -- Si falló
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla auditoria_cambios_datos
+CREATE TABLE auditoria.Auditoria_Cambios_Datos (
+    Auditoria_Cambio_DatoId INT IDENTITY(1,1) PRIMARY KEY,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    Tabla NVARCHAR(100) NOT NULL, -- Nombre de la tabla afectada
+    IdRegistro INT NOT NULL, -- ID del registro modificado
+    Campo NVARCHAR(100) NOT NULL, -- Nombre del campo modificado
+    ValorAnterior NVARCHAR(MAX), -- Valor antes del cambio
+    ValorNuevo NVARCHAR(MAX), -- Valor después del cambio
+    FechaCambio DATETIME2 DEFAULT GETDATE(),
+    IP_Origen NVARCHAR(45),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla auditoria_eliminaciones_logicas
+CREATE TABLE auditoria.Auditoria_Eliminaciones_Logicas (
+    Auditoria_Eliminacion_LogicaId INT IDENTITY(1,1) PRIMARY KEY,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    Tabla NVARCHAR(100) NOT NULL, -- Nombre de la tabla afectada
+    IdRegistro INT NOT NULL, -- ID del registro eliminado
+    Motivo NVARCHAR(MAX), -- Razón de la eliminación
+    FechaEliminacion DATETIME2 DEFAULT GETDATE(),
+    IP_Origen NVARCHAR(45),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla turnos_caja
+CREATE TABLE operaciones.Turnos_Caja (
+    Turno_CajaId INT IDENTITY(1,1) PRIMARY KEY,
+    CajaId INT NOT NULL, -- FK a operaciones.Cajas (por definir)
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    FechaApertura DATE NOT NULL,
+    HoraApertura TIME NOT NULL,
+    FechaCierre DATE,
+    HoraCierre TIME,
+    MontoInicial DECIMAL(18,2) DEFAULT 0, -- Arqueo inicial
+    MontoFinal DECIMAL(18,2), -- Arqueo final
+    MontoSistema DECIMAL(18,2), -- Total de ventas en sistema
+    MontoReal DECIMAL(18,2), -- Total contado en efectivo
+    Diferencia DECIMAL(18,2), -- Diferencia entre sistema y real
+    Estado NVARCHAR(50) DEFAULT 'Abierto', -- 'Abierto', 'Cerrado', 'Arqueado'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla devoluciones_compra
+CREATE TABLE operaciones.Devoluciones_Compra (
+    Devolucion_CompraId INT IDENTITY(1,1) PRIMARY KEY,
+    CompraId INT NOT NULL, -- FK a operaciones.Compras
+    NumeroNotaCredito NVARCHAR(50), -- NCF de la nota de crédito
+    FechaDevolucion DATE NOT NULL,
+    Motivo NVARCHAR(255),
+    TotalDevolucion DECIMAL(18,2) NOT NULL,
+    Estado NVARCHAR(50) DEFAULT 'Activa', -- 'Activa', 'Anulada'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla ordenes_venta
+CREATE TABLE operaciones.Ordenes_Venta (
+    Orden_VentaId INT IDENTITY(1,1) PRIMARY KEY,
+    NumeroOrden NVARCHAR(50) UNIQUE, -- Ej: ORD-2025-00001
+    ClienteId INT NOT NULL, -- FK a terceros.Clientes
+    VendedorId INT, -- FK a terceros.Vendedores
+    FechaOrden DATE NOT NULL,
+    FechaEntrega DATE,
+    Subtotal DECIMAL(18,2) NOT NULL,
+    DescuentoTotal DECIMAL(18,2) DEFAULT 0,
+    ImpuestoTotal DECIMAL(18,2) DEFAULT 0,
+    Total DECIMAL(18,2) NOT NULL,
+    MonedaId INT NOT NULL, -- FK a maestros_generales.Monedas
+    Estado NVARCHAR(50) DEFAULT 'Pendiente', -- 'Pendiente', 'Aprobada', 'Entregada', 'Cancelada'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla pagos_clientes
+CREATE TABLE operaciones.Pagos_Clientes (
+    Pago_ClienteId INT IDENTITY(1,1) PRIMARY KEY,
+    VentaId INT, -- FK opcional a operaciones.Ventas (si es pago contra factura)
+    ClienteId INT NOT NULL, -- FK a terceros.Clientes
+    FormaPago NVARCHAR(50), -- 'Efectivo', 'Tarjeta', 'Transferencia', 'Cheque', etc.
+    MontoPagado DECIMAL(18,2) NOT NULL,
+    FechaPago DATE NOT NULL,
+    NumeroReferencia NVARCHAR(100), -- Número de transacción, cheque, etc.
+    MonedaId INT NOT NULL, -- FK a maestros_generales.Monedas
+    TasaCambio DECIMAL(18,6) DEFAULT 1.000000,
+    Estado NVARCHAR(50) DEFAULT 'Registrado', -- 'Registrado', 'Conciliado', 'Anulado'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla pagos_proveedores
+CREATE TABLE operaciones.Pagos_Proveedores (
+    Pago_ProveedorId INT IDENTITY(1,1) PRIMARY KEY,
+    CompraId INT, -- FK opcional a operaciones.Compras
+    ProveedorId INT NOT NULL, -- FK a terceros.Proveedores
+    FormaPago NVARCHAR(50), -- 'Efectivo', 'Transferencia', 'Cheque', etc.
+    MontoPagado DECIMAL(18,2) NOT NULL,
+    FechaPago DATE NOT NULL,
+    NumeroReferencia NVARCHAR(100),
+    MonedaId INT NOT NULL, -- FK a maestros_generales.Monedas
+    TasaCambio DECIMAL(18,6) DEFAULT 1.000000,
+    Estado NVARCHAR(50) DEFAULT 'Registrado', -- 'Registrado', 'Conciliado', 'Anulado'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla cajas
+CREATE TABLE operaciones.Cajas (
+    CajaId INT IDENTITY(1,1) PRIMARY KEY,
+    SucursalId INT NOT NULL, -- FK a maestros_generales.Sucursales
+    NombreCaja NVARCHAR(100) NOT NULL,
+    CodigoCaja NVARCHAR(50) UNIQUE, -- Ej: CAJA-001
+    ResponsableId INT, -- FK opcional a rrhh.Empleados
+    MontoMaximo DECIMAL(18,2), -- Límite máximo permitido
+    Estado NVARCHAR(50) DEFAULT 'Cerrada', -- 'Abierta', 'Cerrada', 'Bloqueada'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla cierres_caja
+CREATE TABLE operaciones.Cierres_Caja (
+    Cierre_CajaId INT IDENTITY(1,1) PRIMARY KEY,
+    CajaId INT NOT NULL, -- FK a operaciones.Cajas
+    Turno_CajaId INT, -- FK a operaciones.Turnos_Caja
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    FechaCierre DATE NOT NULL,
+    HoraCierre TIME NOT NULL,
+    MontoSistema DECIMAL(18,2), -- Total esperado
+    MontoReal DECIMAL(18,2), -- Total contado
+    Diferencia DECIMAL(18,2), -- Diferencia
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla movimientos_caja
+CREATE TABLE operaciones.Movimientos_Caja (
+    Movimiento_CajaId INT IDENTITY(1,1) PRIMARY KEY,
+    CajaId INT NOT NULL, -- FK a operaciones.Cajas
+    Turno_CajaId INT, -- FK a operaciones.Turnos_Caja
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    TipoMovimiento NVARCHAR(20) NOT NULL, -- 'Entrada', 'Salida'
+    Concepto NVARCHAR(100), -- 'Venta', 'Pago Proveedor', 'Retiro', etc.
+    ReferenciaId INT, -- ID del documento origen (venta, pago, etc.)
+    Monto DECIMAL(18,2) NOT NULL,
+    MonedaId INT NOT NULL, -- FK a maestros_generales.Monedas
+    FechaMovimiento DATETIME2 DEFAULT GETDATE(),
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla tipos_pago
+CREATE TABLE operaciones.Tipos_Pago (
+    Tipo_PagoId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreTipo_Pago NVARCHAR(100) NOT NULL UNIQUE,
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla formas_pago
+CREATE TABLE operaciones.Formas_Pago (
+    Forma_PagoId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreForma_Pago NVARCHAR(100) NOT NULL UNIQUE,
+    Tipo_PagoId INT NOT NULL, -- FK a operaciones.Tipos_Pago
+    Descripcion NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla kardex
+CREATE TABLE inventario.Kardex (
+    KardexId INT IDENTITY(1,1) PRIMARY KEY,
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    AlmacenId INT NOT NULL, -- FK a maestros_generales.Almacenes
+    FechaMovimiento DATE NOT NULL,
+    TipoMovimiento NVARCHAR(20) NOT NULL, -- 'Entrada', 'Salida', 'Ajuste+', 'Ajuste-', 'Traslado'
+    Cantidad DECIMAL(18,3) NOT NULL,
+    CostoUnitario DECIMAL(18,6), -- Costo promedio ponderado
+    CostoTotal AS (Cantidad * CostoUnitario), -- Columna calculada
+    ExistenciaAnterior DECIMAL(18,3) DEFAULT 0,
+    ExistenciaNueva DECIMAL(18,3) DEFAULT 0,
+    ReferenciaId INT, -- ID del documento origen (venta, compra, etc.)
+    Descripcion NVARCHAR(MAX),
+    UsuarioId INT, -- FK a seguridad.Usuarios
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla ajustes_inventario
+CREATE TABLE inventario.Ajustes_Inventario (
+    Ajuste_InventarioId INT IDENTITY(1,1) PRIMARY KEY,
+    NumeroAjuste NVARCHAR(50) UNIQUE, -- Ej: AJ-2025-00001
+    AlmacenId INT NOT NULL, -- FK a maestros_generales.Almacenes
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    FechaAjuste DATE NOT NULL,
+    Motivo NVARCHAR(255),
+    Estado NVARCHAR(50) DEFAULT 'Pendiente', -- 'Pendiente', 'Aprobado', 'Anulado'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla traslados_almacen
+CREATE TABLE inventario.Traslados_Almacen (
+    Traslado_AlmacenId INT IDENTITY(1,1) PRIMARY KEY,
+    NumeroTraslado NVARCHAR(50) UNIQUE, -- Ej: TR-2025-00001
+    AlmacenOrigenId INT NOT NULL, -- FK a maestros_generales.Almacenes
+    AlmacenDestinoId INT NOT NULL, -- FK a maestros_generales.Almacenes
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    FechaTraslado DATE NOT NULL,
+    Estado NVARCHAR(50) DEFAULT 'Pendiente', -- 'Pendiente', 'Enviado', 'Recibido', 'Anulado'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla productos_sucursal
+CREATE TABLE inventario.Productos_Sucursal (
+    Producto_SucursalId INT IDENTITY(1,1) PRIMARY KEY,
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    SucursalId INT NOT NULL, -- FK a maestros_generales.Sucursales
+    PrecioVenta DECIMAL(18,2), -- Precio por sucursal
+    StockMinimo INT DEFAULT 0,
+    StockMaximo INT DEFAULT 0,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla productos_almacen
+CREATE TABLE inventario.Productos_Almacen (
+    Producto_AlmacenId INT IDENTITY(1,1) PRIMARY KEY,
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    AlmacenId INT NOT NULL, -- FK a maestros_generales.Almacenes
+    StockActual DECIMAL(18,3) DEFAULT 0,
+    StockReservado DECIMAL(18,3) DEFAULT 0,
+    StockDisponible AS (StockActual - StockReservado), -- Columna calculada
+    FechaUltimaActualizacion DATETIME2 DEFAULT GETDATE(),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla detalles_ajuste_inventario
+CREATE TABLE inventario.Detalles_Ajuste_Inventario (
+    Detalle_Ajuste_InventarioId INT IDENTITY(1,1) PRIMARY KEY,
+    Ajuste_InventarioId INT NOT NULL, -- FK a inventario.Ajustes_Inventario
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    CantidadAnterior DECIMAL(18,3) NOT NULL,
+    CantidadNueva DECIMAL(18,3) NOT NULL,
+    Diferencia AS (CantidadNueva - CantidadAnterior), -- Columna calculada
+    CostoUnitario DECIMAL(18,6),
+    Motivo NVARCHAR(255),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla detalles_traslado_almacen
+CREATE TABLE inventario.Detalles_Traslado_Almacen (
+    Detalle_Traslado_AlmacenId INT IDENTITY(1,1) PRIMARY KEY,
+    Traslado_AlmacenId INT NOT NULL, -- FK a inventario.Traslados_Almacen
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    Cantidad DECIMAL(18,3) NOT NULL,
+    CostoUnitario DECIMAL(18,6),
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla productos_proveedor
+CREATE TABLE inventario.Productos_Proveedor (
+    Producto_ProveedorId INT IDENTITY(1,1) PRIMARY KEY,
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    ProveedorId INT NOT NULL, -- FK a terceros.Proveedores
+    CodigoProveedor NVARCHAR(100), -- SKU del proveedor
+    PrecioCompra DECIMAL(18,6),
+    TiempoEntrega INT, -- Días hábiles
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla historial_precios
+CREATE TABLE inventario.Historial_Precios (
+    Historial_PrecioId INT IDENTITY(1,1) PRIMARY KEY,
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    MonedaId INT NOT NULL, -- FK a maestros_generales.Monedas
+    TipoPrecio NVARCHAR(50), -- 'Venta', 'Mayoreo', 'Especial', etc.
+    ValorAnterior DECIMAL(18,2),
+    ValorNuevo DECIMAL(18,2) NOT NULL,
+    FechaInicioVigencia DATE NOT NULL,
+    FechaFinVigencia DATE,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    MotivoCambio NVARCHAR(255),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla productos_bodega
+CREATE TABLE inventario.Productos_Bodega (
+    Producto_BodegaId INT IDENTITY(1,1) PRIMARY KEY,
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    AlmacenId INT NOT NULL, -- FK a maestros_generales.Almacenes
+    Ubicacion_AlmacenId INT, -- FK opcional a inventario.Ubicaciones_Almacen
+    StockActual DECIMAL(18,3) DEFAULT 0,
+    StockReservado DECIMAL(18,3) DEFAULT 0,
+    StockDisponible AS (StockActual - StockReservado), -- Columna calculada
+    FechaUltimaActualizacion DATETIME2 DEFAULT GETDATE(),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla notas_debito
+CREATE TABLE facturacion.Notas_Debito (
+    Nota_DebitoId INT IDENTITY(1,1) PRIMARY KEY,
+    NumeroNCF NVARCHAR(20) NOT NULL UNIQUE, -- NCF de la nota de débito (E46)
+    ClienteId INT NOT NULL, -- FK a terceros.Clientes
+    FechaEmision DATE NOT NULL,
+    MontoGravado DECIMAL(18,2) DEFAULT 0,
+    MontoExento DECIMAL(18,2) DEFAULT 0,
+    ITBIS_Total DECIMAL(18,2) DEFAULT 0,
+    MontoTotal DECIMAL(18,2) NOT NULL,
+    Motivo NVARCHAR(255), -- Razón de la emisión
+    Estado NVARCHAR(50) DEFAULT 'Emitido',
+    UUID_Comprobante NVARCHAR(100), -- Para electrónicas
+    Fecha_Hora_Autorizacion_DGII DATETIME2,
+    Estado_Envio_API NVARCHAR(50),
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla comprobantes_fiscales_relacionados
+CREATE TABLE facturacion.Comprobantes_Fiscales_Relacionados (
+    Comprobante_Fiscal_RelacionadoId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    Comprobante_RelacionadoId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales (el que se relaciona)
+    TipoRelacion NVARCHAR(50), -- 'NC por Factura', 'ND por Factura', etc.
+    FechaRelacion DATE DEFAULT GETDATE(),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla reglas_fiscales
+CREATE TABLE facturacion.Reglas_Fiscales (
+    Regla_FiscalId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreRegla NVARCHAR(100) NOT NULL,
+    CodigoRegla NVARCHAR(50) UNIQUE, -- Ej: 'ITBIS_18', 'EXENTO_ISR'
+    Descripcion NVARCHAR(MAX),
+    TipoRegla NVARCHAR(50), -- 'Impuesto', 'Retención', 'Exoneración'
+    Valor DECIMAL(18,6), -- Porcentaje o monto fijo
+    FechaInicioVigencia DATE,
+    FechaFinVigencia DATE,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla plantillas_comprobantes
+CREATE TABLE facturacion.Plantillas_Comprobantes (
+    Plantilla_ComprobanteId INT IDENTITY(1,1) PRIMARY KEY,
+    NombrePlantilla NVARCHAR(100) NOT NULL,
+    Tipo_Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Tipos_Comprobante_Fiscal
+    ContenidoPlantilla NVARCHAR(MAX), -- HTML, XML o JSON de la plantilla
+    EsPredeterminada BIT DEFAULT 0,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla reportes_fiscales
+CREATE TABLE facturacion.Reportes_Fiscales (
+    Reporte_FiscalId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreReporte NVARCHAR(100) NOT NULL,
+    TipoReporte NVARCHAR(100), -- '606', '607', '608', '609', etc.
+    PeriodoInicio DATE NOT NULL,
+    PeriodoFin DATE NOT NULL,
+    FechaGeneracion DATE NOT NULL,
+    ArchivoGenerado NVARCHAR(500), -- Ruta del archivo generado
+    Estado NVARCHAR(50) DEFAULT 'Generado', -- 'Generado', 'Enviado', 'Aceptado', 'Rechazado'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla solicitudes_api_dgii
+CREATE TABLE dgii_electronic.Solicitudes_API_DGII (
+    Solicitud_API_DGIIId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    TipoSolicitud NVARCHAR(50), -- 'Consulta', 'Envío', 'Anulación', 'Cancelación'
+    FechaSolicitud DATETIME2 DEFAULT GETDATE(),
+    URL_Solicitud NVARCHAR(500), -- Endpoint usado
+    MetodoHTTP NVARCHAR(10), -- 'POST', 'GET', 'PUT', etc.
+    Payload_Solicitud NVARCHAR(MAX), -- Datos enviados
+    EstadoSolicitud NVARCHAR(50), -- 'Pendiente', 'Enviado', 'Recibido', 'Error'
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla errores_api_dgii
+CREATE TABLE dgii_electronic.Errores_API_DGII (
+    Error_API_DGIIId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT, -- FK opcional a facturacion.Comprobantes_Fiscales
+    Solicitud_API_DGIIId INT, -- FK opcional a dgii_electronic.Solicitudes_API_DGII
+    CodigoError NVARCHAR(20),
+    MensajeError NVARCHAR(MAX),
+    FechaError DATETIME2 DEFAULT GETDATE(),
+    NivelGravedad NVARCHAR(20), -- 'Info', 'Warning', 'Error', 'Critical'
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla estados_comprobante_dgii
+CREATE TABLE dgii_electronic.Estados_Comprobante_DGII (
+    Estado_Comprobante_DGIIId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    EstadoOficial NVARCHAR(50), -- 'ACEPTADO', 'RECHAZADO', 'RECIBIDO', 'PENDIENTE'
+    FechaEstado DATETIME2 DEFAULT GETDATE(),
+    CodigoEstado NVARCHAR(10),
+    DescripcionEstado NVARCHAR(MAX),
+    UUID_Estado NVARCHAR(100),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla archivos_xml_enviados
+CREATE TABLE dgii_electronic.Archivos_XML_Enviados (
+    Archivo_XML_EnviadoId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    NombreArchivo NVARCHAR(255),
+    RutaArchivo NVARCHAR(500), -- Ruta donde se guarda
+    TamanoArchivo BIGINT, -- Tamaño en bytes
+    Hash_SHA256 NVARCHAR(64), -- Hash del archivo
+    FechaEnvio DATETIME2 DEFAULT GETDATE(),
+    FirmadoDigitalmente BIT DEFAULT 0,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla auditoria_api_dgii
+CREATE TABLE dgii_electronic.Auditoria_API_DGII (
+    Auditoria_API_DGIIId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    Accion NVARCHAR(100), -- 'Envío Comprobante', 'Consulta Estado', 'Anulación'
+    FechaAccion DATETIME2 DEFAULT GETDATE(),
+    IP_Origen NVARCHAR(45),
+    Navegador NVARCHAR(255),
+    Detalles NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla auditoria_cambios_estado
+CREATE TABLE auditoria.Auditoria_Cambios_Estado (
+    Auditoria_Cambio_EstadoId INT IDENTITY(1,1) PRIMARY KEY,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    Tabla NVARCHAR(100) NOT NULL, -- Nombre de la tabla afectada
+    IdRegistro INT NOT NULL, -- ID del registro
+    Campo NVARCHAR(100) NOT NULL, -- Nombre del campo
+    ValorAnterior NVARCHAR(MAX), -- Valor antes del cambio
+    ValorNuevo NVARCHAR(MAX), -- Valor después del cambio
+    FechaCambio DATETIME2 DEFAULT GETDATE(),
+    IP_Origen NVARCHAR(45),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla auditoria_acceso_modulos
+CREATE TABLE auditoria.Auditoria_Acceso_Modulos (
+    Auditoria_Acceso_ModuloId INT IDENTITY(1,1) PRIMARY KEY,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    ModuloId INT NOT NULL, -- FK a configuracion.Modulos_Sistema
+    FechaAcceso DATETIME2 DEFAULT GETDATE(),
+    IP_Origen NVARCHAR(45),
+    Navegador NVARCHAR(255),
+    TiempoSesion INT, -- Duración en segundos
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla auditoria_consultas_datos
+CREATE TABLE auditoria.Auditoria_Consultas_Datos (
+    Auditoria_Consulta_DatoId INT IDENTITY(1,1) PRIMARY KEY,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    Consulta NVARCHAR(MAX), -- Query ejecutada (limitada si es muy larga)
+    TablaConsultada NVARCHAR(100), -- Tabla afectada
+    FechaConsulta DATETIME2 DEFAULT GETDATE(),
+    IP_Origen NVARCHAR(45),
+    Navegador NVARCHAR(255),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla auditoria_eliminacion_registros
+CREATE TABLE auditoria.Auditoria_Eliminacion_Registros (
+    Auditoria_Eliminacion_RegistroId INT IDENTITY(1,1) PRIMARY KEY,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    Tabla NVARCHAR(100) NOT NULL, -- Nombre de la tabla
+    IdRegistro INT NOT NULL, -- ID del registro eliminado
+    FechaEliminacion DATETIME2 DEFAULT GETDATE(),
+    IP_Origen NVARCHAR(45),
+    Motivo NVARCHAR(MAX), -- Razón de la eliminación
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla auditoria_configuracion_sistema
+CREATE TABLE auditoria.Auditoria_Configuracion_Sistema (
+    Auditoria_Configuracion_SistemaId INT IDENTITY(1,1) PRIMARY KEY,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    ParametroId INT, -- FK opcional a configuracion.Parametros_Sistema
+    Campo NVARCHAR(100), -- Nombre del campo modificado
+    ValorAnterior NVARCHAR(MAX), -- Valor antes del cambio
+    ValorNuevo NVARCHAR(MAX), -- Valor nuevo
+    FechaCambio DATETIME2 DEFAULT GETDATE(),
+    IP_Origen NVARCHAR(45),
+    Motivo NVARCHAR(MAX), -- Razón del cambio
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla tipos_documento
+CREATE TABLE configuracion.Tipos_Documento (
+    Tipo_DocumentoId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreTipo_Documento NVARCHAR(100) NOT NULL UNIQUE,
+    Extension NVARCHAR(10), -- '.pdf', '.xml', '.xlsx', etc.
+    Descripcion NVARCHAR(MAX),
+    MaxSizeMB INT DEFAULT 10, -- Tamaño máximo en MB
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla formatos_reporte
+CREATE TABLE configuracion.Formatos_Reporte (
+    Formato_ReporteId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreFormato NVARCHAR(100) NOT NULL,
+    TipoSalida NVARCHAR(20), -- 'PDF', 'Excel', 'Word', 'HTML'
+    Plantilla NVARCHAR(MAX), -- Contenido de la plantilla
+    Predeterminado BIT DEFAULT 0,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla temas_sistema
+CREATE TABLE configuracion.Temas_Sistema (
+    Tema_SistemaId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreTema NVARCHAR(100) NOT NULL UNIQUE,
+    Descripcion NVARCHAR(MAX),
+    ColorPrimario NVARCHAR(7), -- Ej: '#007BFF'
+    ColorSecundario NVARCHAR(7),
+    FuentePredeterminada NVARCHAR(50),
+    EsPredeterminado BIT DEFAULT 0,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla notificaciones_sistema
+CREATE TABLE configuracion.Notificaciones_Sistema (
+    Notificacion_SistemaId INT IDENTITY(1,1) PRIMARY KEY,
+    Titulo NVARCHAR(255) NOT NULL,
+    Mensaje NVARCHAR(MAX),
+    Tipo NVARCHAR(50), -- 'Info', 'Alerta', 'Éxito', 'Error'
+    UsuarioDestinatarioId INT, -- FK opcional a seguridad.Usuarios
+    Leido BIT DEFAULT 0,
+    FechaEnvio DATETIME2 DEFAULT GETDATE(),
+    FechaLectura DATETIME2,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla logos_empresa
+CREATE TABLE configuracion.Logos_Empresa (
+    Logo_EmpresaId INT IDENTITY(1,1) PRIMARY KEY,
+    EmpresaId INT NOT NULL, -- FK a maestros_generales.Empresas
+    NombreLogo NVARCHAR(100),
+    RutaArchivo NVARCHAR(500), -- Ruta del archivo de imagen
+    TipoLogo NVARCHAR(50), -- 'Principal', 'Alternativo', 'Miniatura'
+    FechaSubida DATE DEFAULT GETDATE(),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla promociones
+CREATE TABLE operaciones.Promociones (
+    PromocionId INT IDENTITY(1,1) PRIMARY KEY,
+    NombrePromocion NVARCHAR(255) NOT NULL,
+    Descripcion NVARCHAR(MAX),
+    FechaInicio DATE NOT NULL,
+    FechaFin DATE NOT NULL,
+    TipoPromocion NVARCHAR(50), -- 'Porcentaje', 'Monto Fijo', '2x1', etc.
+    ValorPromocion DECIMAL(5,2), -- Porcentaje o monto
+    MinimoCompra DECIMAL(18,2), -- Monto mínimo para aplicar
+    CodigoPromocion NVARCHAR(50), -- Código opcional
+    Estado NVARCHAR(50) DEFAULT 'Activa', -- 'Activa', 'Inactiva', 'Caducada'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla cupones_descuento
+CREATE TABLE operaciones.Cupones_Descuento (
+    Cupon_DescuentoId INT IDENTITY(1,1) PRIMARY KEY,
+    CodigoCupon NVARCHAR(50) UNIQUE NOT NULL, -- Ej: 'DESC2025'
+    Descripcion NVARCHAR(MAX),
+    TipoCupon NVARCHAR(50), -- 'Porcentaje', 'Monto Fijo'
+    ValorCupon DECIMAL(5,2),
+    FechaInicio DATE NOT NULL,
+    FechaFin DATE NOT NULL,
+    UsoMaximo INT, -- Veces máximas que se puede usar
+    UsoActual INT DEFAULT 0,
+    ClienteId INT, -- FK opcional a terceros.Clientes (cupón personalizado)
+    Estado NVARCHAR(50) DEFAULT 'Activo', -- 'Activo', 'Inactivo', 'Canjeado', 'Caducado'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla canales_venta
+CREATE TABLE operaciones.Canales_Venta (
+    Canal_VentaId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreCanal NVARCHAR(100) NOT NULL UNIQUE,
+    Descripcion NVARCHAR(MAX),
+    TipoCanal NVARCHAR(50), -- 'Tienda Física', 'Tienda Online', 'Marketplace', etc.
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla metodos_entrega
+CREATE TABLE operaciones.Metodos_Entrega (
+    Metodo_EntregaId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreMetodo NVARCHAR(100) NOT NULL UNIQUE,
+    Descripcion NVARCHAR(MAX),
+    Costo DECIMAL(18,2) DEFAULT 0,
+    TiempoEntrega NVARCHAR(50), -- '24-48h', '5-7 días', etc.
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla zonas_entrega
+CREATE TABLE operaciones.Zonas_Entrega (
+    Zona_EntregaId INT IDENTITY(1,1) PRIMARY KEY,
+    NombreZona NVARCHAR(100) NOT NULL,
+    MunicipioId INT NOT NULL, -- FK a maestros_generales.Municipios
+    Metodo_EntregaId INT NOT NULL, -- FK a operaciones.Metodos_Entrega
+    CostoAdicional DECIMAL(18,2) DEFAULT 0,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+-- Crear la tabla pedidos_online
+CREATE TABLE operaciones.Pedidos_Online (
+    Pedido_OnlineId INT IDENTITY(1,1) PRIMARY KEY,
+    NumeroPedido NVARCHAR(50) UNIQUE, -- Ej: PO-2025-00001
+    ClienteId INT NOT NULL, -- FK a terceros.Clientes
+    Canal_VentaId INT NOT NULL, -- FK a operaciones.Canales_Venta
+    FechaPedido DATE NOT NULL,
+    FechaEntrega DATE,
+    Subtotal DECIMAL(18,2) NOT NULL,
+    DescuentoTotal DECIMAL(18,2) DEFAULT 0,
+    ImpuestoTotal DECIMAL(18,2) DEFAULT 0,
+    Total DECIMAL(18,2) NOT NULL,
+    MonedaId INT NOT NULL, -- FK a maestros_generales.Monedas
+    Metodo_EntregaId INT, -- FK a operaciones.Metodos_Entrega
+    Zona_EntregaId INT, -- FK a operaciones.Zonas_Entrega
+    Estado NVARCHAR(50) DEFAULT 'Pendiente', -- 'Pendiente', 'Confirmado', 'Enviado', 'Entregado', 'Cancelado'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla detalles_pedido_online
+CREATE TABLE operaciones.Detalles_Pedido_Online (
+    Detalle_Pedido_OnlineId INT IDENTITY(1,1) PRIMARY KEY,
+    Pedido_OnlineId INT NOT NULL, -- FK a operaciones.Pedidos_Online
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    Cantidad DECIMAL(18,3) NOT NULL,
+    PrecioUnitario DECIMAL(18,2) NOT NULL,
+    DescuentoLinea DECIMAL(18,2) DEFAULT 0,
+    ImpuestoLinea DECIMAL(18,2) DEFAULT 0,
+    TotalLinea DECIMAL(18,2) NOT NULL,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla carritos_compra
+CREATE TABLE operaciones.Carritos_Compra (
+    Carrito_CompraId INT IDENTITY(1,1) PRIMARY KEY,
+    ClienteId INT, -- FK opcional a terceros.Clientes (invitado o registrado)
+    SesionId NVARCHAR(100), -- ID de sesión para usuarios no registrados
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaUltimaActualizacion DATETIME2 DEFAULT GETDATE(),
+    Estado NVARCHAR(50) DEFAULT 'Activo', -- 'Activo', 'Convertido', 'Abandonado'
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla items_carrito
+CREATE TABLE operaciones.Items_Carrito (
+    Item_CarritoId INT IDENTITY(1,1) PRIMARY KEY,
+    Carrito_CompraId INT NOT NULL, -- FK a operaciones.Carritos_Compra
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    Cantidad DECIMAL(18,3) NOT NULL,
+    PrecioUnitario DECIMAL(18,2) NOT NULL,
+    FechaAgregado DATETIME2 DEFAULT GETDATE(),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla historial_estados_pedido
+CREATE TABLE operaciones.Historial_Estados_Pedido (
+    Historial_Estado_PedidoId INT IDENTITY(1,1) PRIMARY KEY,
+    Pedido_OnlineId INT NOT NULL, -- FK a operaciones.Pedidos_Online
+    EstadoAnterior NVARCHAR(50), -- Estado antes del cambio
+    EstadoNuevo NVARCHAR(50), -- Nuevo estado
+    FechaCambio DATETIME2 DEFAULT GETDATE(),
+    UsuarioId INT, -- FK opcional a seguridad.Usuarios
+    MotivoCambio NVARCHAR(255), -- Razón del cambio de estado
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
