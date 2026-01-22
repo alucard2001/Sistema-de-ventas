@@ -2216,3 +2216,195 @@ CREATE TABLE operaciones.Historial_Estados_Pedido (
     EliminadoPor INT,
     FechaEliminacion DATETIME2
 );
+-- Crear la tabla productos_promocion
+CREATE TABLE inventario.Productos_Promocion (
+    Producto_PromocionId INT IDENTITY(1,1) PRIMARY KEY,
+    PromocionId INT NOT NULL, -- FK a operaciones.Promociones
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    FechaInicio DATE NOT NULL,
+    FechaFin DATE NOT NULL,
+    PrecioPromocional DECIMAL(18,2),
+    CantidadMaxima INT, -- Límite de productos por cliente
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla historial_precios_producto
+CREATE TABLE inventario.Historial_Precios_Producto (
+    Historial_Precio_ProductoId INT IDENTITY(1,1) PRIMARY KEY,
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    MonedaId INT NOT NULL, -- FK a maestros_generales.Monedas
+    TipoPrecio NVARCHAR(50), -- 'Venta', 'Mayoreo', 'Especial'
+    ValorAnterior DECIMAL(18,2),
+    ValorNuevo DECIMAL(18,2) NOT NULL,
+    FechaInicioVigencia DATE NOT NULL,
+    FechaFinVigencia DATE,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    MotivoCambio NVARCHAR(255),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla inventario_fisico
+CREATE TABLE inventario.Inventario_Fisico (
+    Inventario_FisicoId INT IDENTITY(1,1) PRIMARY KEY,
+    NumeroInventario NVARCHAR(50) UNIQUE, -- Ej: INV-2025-00001
+    AlmacenId INT NOT NULL, -- FK a maestros_generales.Almacenes
+    FechaInventario DATE NOT NULL,
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    Estado NVARCHAR(50) DEFAULT 'Pendiente', -- 'Pendiente', 'En Proceso', 'Finalizado', 'Ajustado'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla detalles_inventario_fisico
+CREATE TABLE inventario.Detalles_Inventario_Fisico (
+    Detalle_Inventario_FisicoId INT IDENTITY(1,1) PRIMARY KEY,
+    Inventario_FisicoId INT NOT NULL, -- FK a inventario.Inventario_Fisico
+    ProductoId INT NOT NULL, -- FK a inventario.Productos
+    CantidadSistema DECIMAL(18,3) DEFAULT 0, -- Cantidad según sistema
+    CantidadFisica DECIMAL(18,3) DEFAULT 0, -- Cantidad contada físicamente
+    Diferencia AS (CantidadFisica - CantidadSistema), -- Columna calculada
+    CostoUnitario DECIMAL(18,6),
+    Motivo NVARCHAR(255), -- 'Faltante', 'Sobrante', 'Dañado', etc.
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla ajustes_inventario_fisico
+CREATE TABLE inventario.Ajustes_Inventario_Fisico (
+    Ajuste_Inventario_FisicoId INT IDENTITY(1,1) PRIMARY KEY,
+    Inventario_FisicoId INT NOT NULL, -- FK a inventario.Inventario_Fisico
+    Detalle_Inventario_FisicoId INT NOT NULL, -- FK a inventario.Detalles_Inventario_Fisico
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    FechaAjuste DATE NOT NULL,
+    MotivoAjuste NVARCHAR(255),
+    Estado NVARCHAR(50) DEFAULT 'Pendiente', -- 'Pendiente', 'Aprobado', 'Rechazado'
+    Observaciones NVARCHAR(MAX),
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla comprobantes_fiscales_anulados
+CREATE TABLE facturacion.Comprobantes_Fiscales_Anulados (
+    Comprobante_Fiscal_AnuladoId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    FechaAnulacion DATE NOT NULL,
+    HoraAnulacion TIME DEFAULT GETDATE(),
+    MotivoAnulacion NVARCHAR(255),
+    Justificacion NVARCHAR(MAX),
+    EstadoAnulacion NVARCHAR(50) DEFAULT 'Confirmado', -- 'Solicitado', 'Confirmado', 'Rechazado'
+    FechaSolicitudAnulacion DATETIME2 DEFAULT GETDATE(),
+    FechaAprobacionAnulacion DATETIME2,
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla historial_estados_comprobante
+CREATE TABLE facturacion.Historial_Estados_Comprobante (
+    Historial_Estado_ComprobanteId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    EstadoAnterior NVARCHAR(50), -- Estado antes del cambio
+    EstadoNuevo NVARCHAR(50), -- Nuevo estado
+    FechaCambio DATETIME2 DEFAULT GETDATE(),
+    UsuarioId INT, -- FK opcional a seguridad.Usuarios
+    MotivoCambio NVARCHAR(255), -- Razón del cambio
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla comprobantes_fiscales_exportados
+CREATE TABLE facturacion.Comprobantes_Fiscales_Exportados (
+    Comprobante_Fiscal_ExportadoId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    NombreArchivo NVARCHAR(255),
+    RutaArchivo NVARCHAR(500), -- Ruta del archivo exportado
+    TipoExportacion NVARCHAR(50), -- 'XML', 'PDF', 'CSV', etc.
+    FechaExportacion DATETIME2 DEFAULT GETDATE(),
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    TamanoArchivo BIGINT, -- Tamaño en bytes
+    HashArchivo NVARCHAR(64), -- SHA256 del archivo
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla reportes_fiscales_exportados
+CREATE TABLE facturacion.Reportes_Fiscales_Exportados (
+    Reporte_Fiscal_ExportadoId INT IDENTITY(1,1) PRIMARY KEY,
+    Reporte_FiscalId INT NOT NULL, -- FK a facturacion.Reportes_Fiscales
+    NombreArchivo NVARCHAR(255),
+    RutaArchivo NVARCHAR(500), -- Ruta del archivo exportado
+    TipoExportacion NVARCHAR(50), -- 'XML', 'PDF', 'CSV', etc.
+    FechaExportacion DATETIME2 DEFAULT GETDATE(),
+    UsuarioId INT NOT NULL, -- FK a seguridad.Usuarios
+    TamanoArchivo BIGINT, -- Tamaño en bytes
+    HashArchivo NVARCHAR(64), -- SHA256 del archivo
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
+
+-- Crear la tabla estados_facturacion_electronica
+CREATE TABLE facturacion.Estados_Facturacion_Electronica (
+    Estado_Facturacion_ElectronicaId INT IDENTITY(1,1) PRIMARY KEY,
+    Comprobante_FiscalId INT NOT NULL, -- FK a facturacion.Comprobantes_Fiscales
+    EstadoOficial NVARCHAR(50), -- 'Enviado', 'Aceptado', 'Rechazado', 'Anulado', 'En Proceso'
+    FechaEstado DATETIME2 DEFAULT GETDATE(),
+    CodigoEstado NVARCHAR(10), -- Código oficial de DGII
+    DescripcionEstado NVARCHAR(MAX), -- Mensaje oficial
+    UUID_Estado NVARCHAR(100), -- UUID del estado recibido
+    FechaRecepcion DATETIME2, -- Fecha en que se recibió el estado
+    Activo BIT DEFAULT 1,
+    FechaCreacion DATETIME2 DEFAULT GETDATE(),
+    FechaEdicion DATETIME2,
+    CreadoPor INT,
+    EditadoPor INT,
+    EliminadoPor INT,
+    FechaEliminacion DATETIME2
+);
